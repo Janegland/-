@@ -47,6 +47,10 @@ body{min-height:100dvh;align-items:flex-start;-webkit-text-size-adjust:100%}
 #q{font-size:clamp(72px,22vw,110px);user-select:none}
 @media (max-height:520px){#q{font-size:56px;margin:0 0 8px}.card{padding:12px}h1{display:none}.bar{margin-bottom:6px}.track{margin-bottom:8px}}
 @media (min-width:700px){body{align-items:center}.wrap{max-width:480px}}
+input[type=checkbox]{flex:none;width:18px;height:18px;padding:0;vertical-align:middle;margin:0 6px 0 0}
+.opt{display:block;margin:0 0 12px;color:var(--mute);font-size:14px}
+button.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btns{display:flex;gap:8px;justify-content:center;margin-top:6px}
 .hide{display:none}
 </style>
 </head>
@@ -56,6 +60,7 @@ body{min-height:100dvh;align-items:flex-start;-webkit-text-size-adjust:100%}
 
   <div id="start" class="card">
     <p class="sub">畫面會出現一個注音，輸入以該注音<b>開頭</b>的詞語（至少兩個字）。<br>答對會叮一聲並換下一題，限時 3 分鐘，看你能答對幾題！</p>
+    <label class="opt"><input type="checkbox" id="useMic" checked>使用語音輸入（需允許麥克風）</label>
     <button id="goBtn">開始遊戲</button>
     <div class="lb" id="lb1"></div>
   </div>
@@ -69,7 +74,7 @@ body{min-height:100dvh;align-items:flex-start;-webkit-text-size-adjust:100%}
       <button id="sub">送出</button>
     </div>
     <div id="msg"></div>
-    <button class="ghost" id="skip" style="margin-top:6px">跳過這題</button>
+    <div class="btns"><button class="ghost" id="mic">🎤 語音：關</button><button class="ghost" id="skip">跳過這題</button></div>
   </div>
 
   <div id="end" class="card hide">
@@ -152,7 +157,7 @@ let sym="", score=0, left=DURATION, timer=null, used=new Set(), got=[], last="";
 function nextQ(){
   let s; do { s = SYMS[Math.floor(Math.random()*SYMS.length)]; } while (s===last && SYMS.length>1);
   last = sym = s; $("q").textContent = s;
-  $("ans").value=""; $("ans").focus();
+  $("ans").value=""; if(!micOn) $("ans").focus();
 }
 function flash(t,cls){ const m=$("msg"); m.textContent=t; m.className=cls; }
 function fmt(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
@@ -167,6 +172,7 @@ function start(){
   $("score").textContent=0; $("time").textContent=fmt(left); $("prog").style.width="100%";
   $("start").classList.add("hide"); $("end").classList.add("hide"); $("game").classList.remove("hide");
   flash("","");
+  if(SR && $("useMic").checked) micStart(); else micStop();
   nextQ();
   clearInterval(timer);
   const endAt = Date.now()+DURATION*1000;
@@ -178,6 +184,7 @@ function start(){
   },200);
 }
 function finish(){
+  micStop();
   clearInterval(timer);
   $("game").classList.add("hide"); $("end").classList.remove("hide");
   $("final").textContent = score;
@@ -194,6 +201,9 @@ function submit(){
   const ok = matches(w,sym);
   if (ok===null) return bad("字庫發生錯誤");
   if (!ok) return bad("「"+w+"」不是以 "+sym+" 開頭喔");
+  accept(w);
+}
+function accept(w){
   used.add(w); got.push(w); score++;
   $("score").textContent = score;
   ding(true); flash("✓ "+w,"ok");
@@ -225,6 +235,49 @@ function saveScore(){
   renderLB();
 }
 renderLB();
+
+// ===== 語音輸入 =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, micOn=false, ignoreUpTo=-1;
+function setMicUI(){ const b=$("mic"); b.textContent = micOn ? "🎤 語音：開" : "🎤 語音：關"; b.classList.toggle("on",micOn); }
+function micStart(){
+  if(!SR) return;
+  micOn=true; ignoreUpTo=-1; setMicUI();
+  const r = rec = new SR();
+  r.lang="zh-TW"; r.continuous=true; r.interimResults=true; r.maxAlternatives=5;
+  r.onresult = e=>{
+    if(r!==rec || left<=0) return;
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(i<=ignoreUpTo) continue;
+      const res=e.results[i]; let hit=null, heard="";
+      for(let k=0;k<res.length;k++){
+        const t=res[k].transcript.replace(/[^\u4e00-\u9fff]/g,"");
+        if(k===0) heard=t;
+        if(t.length>=2 && !used.has(t) && matches(t,sym)){ hit=t; break; }
+      }
+      if(hit){ ignoreUpTo=i; accept(hit); }
+      else if(res.isFinal){ ignoreUpTo=i; if(heard) flash("聽到「"+heard+"」，不符合 "+sym,"bad"); }
+    }
+  };
+  r.onerror = e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ micOn=false; setMicUI(); flash("麥克風權限被拒絕，請改用打字","bad"); }
+  };
+  r.onend = ()=>{
+    if(r!==rec || !micOn || left<=0 || $("game").classList.contains("hide")) return;
+    ignoreUpTo=-1;
+    setTimeout(()=>{ if(r===rec && micOn){ try{ r.start(); }catch(err){} } },100);
+  };
+  try{ r.start(); }catch(err){}
+}
+function micStop(){
+  micOn=false;
+  const r=rec; rec=null;
+  if(r){ try{ r.abort(); }catch(err){} }
+  setMicUI();
+}
+if(!SR){ $("useMic").parentElement.classList.add("hide"); $("mic").classList.add("hide"); }
+$("mic").addEventListener("pointerdown",e=>e.preventDefault());
+$("mic").onclick = ()=>{ if(micOn){ micStop(); $("ans").focus(); } else micStart(); };
 
 $("goBtn").onclick = start;
 $("again").onclick = start;
