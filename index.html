@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>注音搶答三分鐘</title>
+<meta name="claude:search" content="中文注音益智小遊戲。畫面顯示一個注音符號，玩家輸入以該注音開頭的詞語，答對會響起提示鈴聲並換下一題，限時三分鐘比誰答對最多。介面簡潔，類似字詞接龍或單字搶答遊戲。">
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2a28;--mute:#8a847a;--accent:#c4552d;--ok:#2f8f5b;--bad:#c0392b;--line:#e6e0d6;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1c1a;--card:#292724;--ink:#f1ede6;--mute:#9b948a;--accent:#e8825a;--ok:#5cc58b;--bad:#ef6b5c;--line:#3a3733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1c1a;--card:#292724;--ink:#f1ede6;--mute:#9b948a;--accent:#e8825a;--ok:#5cc58b;--bad:#ef6b5c;--line:#3a3733;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+.wrap{width:100%;max-width:440px;text-align:center}
+h1{font-size:22px;margin:12px 0 4px}
+p.sub{color:var(--mute);font-size:14px;margin:0 0 16px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.bar{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);margin-bottom:10px}
+.bar b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.track{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+#prog{height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+#q{font-size:96px;line-height:1.1;font-weight:600;color:var(--accent);margin:8px 0 18px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font-size:20px;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input:focus{border-color:var(--accent)}
+button{font:inherit;font-size:16px;padding:12px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+#msg{height:24px;margin-top:12px;font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.shake{animation:s .3s}
+@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.big{font-size:64px;font-weight:700;color:var(--accent);margin:8px 0}
+.words{font-size:13px;color:var(--mute);line-height:1.8;margin:12px 0;max-height:120px;overflow-y:auto}
+.nick{width:100%;margin:0 0 12px;text-align:center}
+.lb{margin:16px 0 4px;text-align:left;font-size:15px}
+.lb h2{font-size:15px;margin:0 0 6px;text-align:center;color:var(--mute);font-weight:600}
+.lb .r{display:flex;gap:10px;padding:6px 8px;border-radius:8px}
+.lb .r.me{background:var(--bg);font-weight:600}
+.lb .n{width:22px;color:var(--mute)}.lb .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .s{font-variant-numeric:tabular-nums;color:var(--accent)}
+.lb .e{text-align:center;color:var(--mute);font-size:13px;padding:6px}
+button{min-height:46px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.8}
+body{min-height:100dvh;align-items:flex-start;-webkit-text-size-adjust:100%}
+#q{font-size:clamp(72px,22vw,110px);user-select:none}
+@media (max-height:520px){#q{font-size:56px;margin:0 0 8px}.card{padding:12px}h1{display:none}.bar{margin-bottom:6px}.track{margin-bottom:8px}}
+@media (min-width:700px){body{align-items:center}.wrap{max-width:480px}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>注音搶答三分鐘</h1>
+
+  <div id="start" class="card">
+    <p class="sub">畫面會出現一個注音，輸入以該注音<b>開頭</b>的詞語（至少兩個字）。<br>答對會叮一聲並換下一題，限時 3 分鐘，看你能答對幾題！</p>
+    <button id="goBtn">開始遊戲</button>
+    <div class="lb" id="lb1"></div>
+  </div>
+
+  <div id="game" class="card hide">
+    <div class="bar"><span>剩餘 <b id="time">3:00</b></span><span>答對 <b id="score">0</b></span></div>
+    <div class="track"><div id="prog"></div></div>
+    <div id="q">ㄅ</div>
+    <div class="row">
+      <input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="輸入詞語後按 Enter / 送出">
+      <button id="sub">送出</button>
+    </div>
+    <div id="msg"></div>
+    <button class="ghost" id="skip" style="margin-top:6px">跳過這題</button>
+  </div>
+
+  <div id="end" class="card hide">
+    <div class="sub">時間到！你答對了</div>
+    <div class="big" id="final">0</div>
+    <div class="words" id="list"></div>
+    <div id="saved" class="sub" style="margin:0"></div>
+    <div class="lb" id="lb2"></div>
+    <button id="again">再玩一次</button>
+  </div>
+</div>
+
+<script>
+const SYMS = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄜㄞㄠㄡㄢㄣㄤㄦ".split("");
+const DURATION = 180;
+const INIT = {zh:"ㄓ",ch:"ㄔ",sh:"ㄕ",b:"ㄅ",p:"ㄆ",m:"ㄇ",f:"ㄈ",d:"ㄉ",t:"ㄊ",n:"ㄋ",l:"ㄌ",g:"ㄍ",k:"ㄎ",h:"ㄏ",j:"ㄐ",q:"ㄑ",x:"ㄒ",r:"ㄖ",z:"ㄗ",c:"ㄘ",s:"ㄙ"};
+
+// 拼音 → 注音開頭符號
+function startZhuyin(py){
+  py = py.toLowerCase().replace(/ü/g,"v");
+  for (const k of ["zh","ch","sh"]) if (py.startsWith(k)) return INIT[k];
+  const c = py[0];
+  if (INIT[c] && !"yw".includes(c)) return INIT[c];
+  if (c==="y") return /^yu|^yong/.test(py) ? "ㄩ" : "ㄧ";
+  if (c==="w") return "ㄨ";
+  if (py==="er") return "ㄦ";
+  if (/^ang/.test(py)) return "ㄤ";
+  if (/^an/.test(py)) return "ㄢ";
+  if (/^en/.test(py)) return "ㄣ";
+  if (/^ai/.test(py)) return "ㄞ";
+  if (/^ei/.test(py)) return "ㄟ";
+  if (/^ao/.test(py)) return "ㄠ";
+  if (/^ou/.test(py)) return "ㄡ";
+  if (c==="a") return "ㄚ";
+  if (c==="o") return "ㄛ";
+  if (c==="e") return "ㄜ";
+  if (c==="v") return "ㄩ";
+  return "";
+}
+
+function readings(text, multiple){
+  const P = window.pinyinPro;
+  const r = P.pinyin(text,{toneType:"none",type:"array",multiple:multiple});
+  return r.flatMap(s=>String(s).split(/\s+/)).filter(Boolean);
+}
+
+function matches(word, sym){
+  const first = word[0];
+  const set = new Set();
+  try{
+    readings(first,true).forEach(r=>set.add(startZhuyin(r)));
+    const ctx = readings(word,false);
+    if (ctx[0]) set.add(startZhuyin(ctx[0]));
+  }catch(e){ return null; }
+  return set.has(sym);
+}
+
+// 音效
+let ac;
+function ding(ok=true){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const t = ac.currentTime;
+    const notes = ok ? [880,1318] : [200];
+    notes.forEach((f,i)=>{
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = ok ? "sine" : "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001,t+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.25,t+i*0.09+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+(ok?0.35:0.18));
+      o.connect(g).connect(ac.destination);
+      o.start(t+i*0.09); o.stop(t+i*0.09+0.4);
+    });
+  }catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+let sym="", score=0, left=DURATION, timer=null, used=new Set(), got=[], last="";
+
+function nextQ(){
+  let s; do { s = SYMS[Math.floor(Math.random()*SYMS.length)]; } while (s===last && SYMS.length>1);
+  last = sym = s; $("q").textContent = s;
+  $("ans").value=""; $("ans").focus();
+}
+function flash(t,cls){ const m=$("msg"); m.textContent=t; m.className=cls; }
+function fmt(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+function unlockAudio(){
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); }catch(e){}
+}
+function start(){
+  unlockAudio();
+  if (!window.pinyinPro){ alert("字庫載入失敗，請檢查網路後重新整理。"); return; }
+  score=0; left=DURATION; used=new Set(); got=[]; last="";
+  $("score").textContent=0; $("time").textContent=fmt(left); $("prog").style.width="100%";
+  $("start").classList.add("hide"); $("end").classList.add("hide"); $("game").classList.remove("hide");
+  flash("","");
+  nextQ();
+  clearInterval(timer);
+  const endAt = Date.now()+DURATION*1000;
+  timer = setInterval(()=>{
+    left = Math.max(0, Math.ceil((endAt-Date.now())/1000));
+    $("time").textContent = fmt(left);
+    $("prog").style.width = (left/DURATION*100)+"%";
+    if (left<=0) finish();
+  },200);
+}
+function finish(){
+  clearInterval(timer);
+  $("game").classList.add("hide"); $("end").classList.remove("hide");
+  $("final").textContent = score;
+  saveScore();
+  $("list").textContent = got.length ? got.join("、") : "這次沒有答對，再接再厲！";
+}
+function submit(){
+  if (left<=0) return;
+  const w = $("ans").value.trim();
+  if (!w) return;
+  const bad = msg => { flash(msg,"bad"); ding(false); const a=$("ans"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); };
+  if (!/^[\u4e00-\u9fff]{2,}$/.test(w)) return bad("請輸入至少兩個中文字的詞語");
+  if (used.has(w)) return bad("這個詞已經用過了");
+  const ok = matches(w,sym);
+  if (ok===null) return bad("字庫發生錯誤");
+  if (!ok) return bad("「"+w+"」不是以 "+sym+" 開頭喔");
+  used.add(w); got.push(w); score++;
+  $("score").textContent = score;
+  ding(true); flash("✓ "+w,"ok");
+  nextQ();
+}
+
+function load(){ try{ return JSON.parse(localStorage.getItem("zy_scores")||"[]"); }catch(e){ return []; } }
+function renderLB(){
+  const rows=load().sort((x,y)=>y.score-x.score||y.at-x.at).slice(0,10);
+  ["lb1","lb2"].forEach(id=>{
+    const el=$(id); el.textContent="";
+    const h=document.createElement("h2"); h.textContent="🏆 本機高分榜"; el.appendChild(h);
+    if(!rows.length){ const d=document.createElement("div"); d.className="e"; d.textContent="還沒有紀錄，開始挑戰吧！"; el.appendChild(d); return; }
+    rows.forEach((r,i)=>{
+      const d=document.createElement("div"); d.className="r";
+      const x=document.createElement("span"); x.className="n"; x.textContent=i+1;
+      const y=document.createElement("span"); y.className="w"; const t=new Date(r.at); y.textContent=(t.getMonth()+1)+"/"+t.getDate()+" "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+      const z=document.createElement("span"); z.className="s"; z.textContent=r.score+" 題";
+      d.append(x,y,z); el.appendChild(d);
+    });
+  });
+}
+function saveScore(){
+  const all=load(); const prevBest=Math.max(0,...all.map(r=>r.score));
+  all.push({score:score,at:Date.now()});
+  all.sort((x,y)=>y.score-x.score||y.at-x.at);
+  try{ localStorage.setItem("zy_scores",JSON.stringify(all.slice(0,50))); }catch(e){}
+  $("saved").textContent = score>prevBest ? "🎉 新的個人最佳紀錄！" : "個人最佳："+prevBest+" 題";
+  renderLB();
+}
+renderLB();
+
+$("goBtn").onclick = start;
+$("again").onclick = start;
+$("sub").addEventListener("pointerdown",e=>e.preventDefault());
+$("sub").onclick = submit;
+$("skip").addEventListener("pointerdown",e=>e.preventDefault());
+$("skip").onclick = ()=>{ flash("","") ; nextQ(); };
+$("ans").addEventListener("keydown",e=>{ if (e.key==="Enter" && !e.isComposing && e.keyCode!==229){ e.preventDefault(); submit(); } });
+</script>
+</body>
+</html>
