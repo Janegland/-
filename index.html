@@ -61,7 +61,7 @@ select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px so
 
   <div id="start" class="card">
     <p class="sub">畫面會出現一個注音，輸入以該注音<b>開頭</b>的詞語（至少兩個字）。<br>答對會叮一聲並換下一題，限時 3 分鐘，看你能答對幾題！</p>
-    <select id="mode"><option value="free">自由詞語（兩字以上）</option><option value="len3">三字詞</option><option value="len4">四字詞</option><option value="idiom">四字成語（內建題庫）</option><option value="hist">歷史人物（內建題庫）</option></select>
+    <select id="mode"><option value="free">自由詞語（兩字以上）</option><option value="pair">雙注音（兩字詞，字首各符合一個注音）</option><option value="len3">三字詞</option><option value="len4">四字詞</option><option value="idiom">四字成語（內建題庫）</option><option value="hist">歷史人物（內建題庫）</option><option value="giveup">洩氣話（聽起來放棄，其實是答案）</option><option value="country">國家、城市與地名（內建題庫）</option></select>
     <label class="opt"><input type="checkbox" id="useMic" checked>使用語音輸入（需允許麥克風）</label>
     <button id="goBtn">開始遊戲</button>
     <div class="lb" id="lb1"></div>
@@ -95,12 +95,19 @@ const SYMS = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧ
 const DURATION = 180;
 const IDIOMS = "一帆風順 一舉兩得 一心一意 一石二鳥 一見鍾情 一鳴驚人 一箭雙鵰 一馬當先 一言為定 一網打盡 二話不說 三心二意 三顧茅廬 三思而行 三長兩短 三三兩兩 四面楚歌 四通八達 四分五裂 五光十色 五花八門 五體投地 五穀豐登 六神無主 七上八下 七嘴八舌 七手八腳 八面玲瓏 九牛一毛 九死一生 十全十美 十萬火急 百發百中 百折不撓 百年好合 百依百順 千言萬語 千鈞一髮 千載難逢 千變萬化 千方百計 千里迢迢 萬無一失 萬紫千紅 萬事如意 萬象更新 大公無私 大器晚成 大驚小怪 大同小異 大智若愚 小心翼翼 小題大作 天長地久 天衣無縫 天馬行空 天經地義 天翻地覆 地大物博 人山人海 人云亦云 人仰馬翻 人心惶惶 水到渠成 水落石出 水深火熱 火上加油 風和日麗 風雨無阻 風平浪靜 花好月圓 花言巧語 守株待兔 守口如瓶 畫蛇添足 畫龍點睛 畫餅充飢 亡羊補牢 掩耳盜鈴 對牛彈琴 井底之蛙 塞翁失馬 自相矛盾 自強不息 自食其力 刻舟求劍 愚公移山 精益求精 精打細算 精神抖擻 杯弓蛇影 狐假虎威 胸有成竹 夜郎自大 紙上談兵 指鹿為馬 負荊請罪 完璧歸趙 破釜沉舟 臥薪嘗膽 草木皆兵 草船借箭 望梅止渴 鶴立雞群 雞飛狗跳 虎頭蛇尾 龍飛鳳舞 馬到成功 歡天喜地 海闊天空 好高騖遠 後來居上 華而不實 欣欣向榮 心想事成 笑逐顏開 先見之明 相得益彰 興高采烈 學以致用 旭日東昇 奇珍異寶 前功盡棄 齊心協力 騎虎難下 輕而易舉 群策群力 全力以赴 窮途末路 堅持不懈 家喻戶曉 見義勇為 久別重逢 金玉良言 鍥而不捨 聚精會神 絕無僅有 知足常樂 專心致志 智勇雙全 鎮定自若 爭先恐後 眾志成城 真心誠意 朝三暮四 成竹在胸 出類拔萃 乘風破浪 垂頭喪氣 承先啟後 持之以恆 充耳不聞 勢如破竹 手舞足蹈 適可而止 深思熟慮 聲東擊西 實事求是 神采奕奕 日新月異 人才輩出 任重道遠 如魚得水 容光煥發 再接再厲 左右逢源 自力更生 作繭自縛 坐立不安 聰明伶俐 從容不迫 粗心大意 才華洋溢 思前想後 素昧平生 隨機應變 歲月如梭 安居樂業 暗箭傷人 哀鴻遍野 愛不釋手 按部就班 昂首闊步 昂然自得 恩重如山 恩將仇報 而立之年 耳聰目明 耳濡目染 兒女情長 二龍戲珠 鵝毛大雪 惡貫滿盈 衣錦還鄉 意氣風發 異想天開 以身作則 因材施教 迎刃而解 有條不紊 有口皆碑 有志竟成 優柔寡斷 悠然自得 眼花撩亂 無微不至 無所不能 無憂無慮 物換星移 舞文弄墨 烏合之眾 雨過天晴 玉石俱焚 愚不可及 與眾不同 運籌帷幄 源遠流長 願者上鉤 傲霜鬥雪 藕斷絲連 滿載而歸 莫名其妙 明察秋毫 名列前茅 面面俱到 奮發圖強 風馳電掣 發憤圖強 返老還童 能屈能伸 難能可貴 年復一年 樂不思蜀 兩全其美 理直氣壯 滔滔不絕 兔死狐悲 當機立斷 得心應手 高瞻遠矚 功成名就 光明正大 刻苦耐勞 慷慨激昂 不屈不撓 標新立異 半途而廢 平步青雲 披荊斬棘".split(" ");
 const HIST = "孔子 孟子 老子 莊子 墨子 荀子 韓非 孫武 孫臏 管仲 商鞅 屈原 秦始皇 項羽 劉邦 韓信 張良 蕭何 司馬遷 張騫 衛青 霍去病 漢武帝 蔡倫 張衡 華佗 張仲景 曹操 劉備 孫權 諸葛亮 關羽 張飛 趙雲 周瑜 司馬懿 魏徵 李世民 武則天 唐玄宗 楊貴妃 玄奘 鑑真 李白 杜甫 白居易 王維 韓愈 柳宗元 蘇軾 歐陽脩 王安石 司馬光 岳飛 秦檜 包拯 趙匡胤 范仲淹 朱熹 辛棄疾 李清照 成吉思汗 忽必烈 文天祥 朱元璋 鄭和 王陽明 戚繼光 李時珍 徐霞客 努爾哈赤 皇太極 康熙 雍正 乾隆 順治 林則徐 曾國藩 李鴻章 左宗棠 慈禧 光緒 康有為 梁啟超 孫中山 袁世凱 蔣中正 蔡元培 魯迅 胡適 陳獨秀 李大釗 毛澤東 周恩來 鄧小平 秋瑾 鄭成功 劉銘傳 沈葆楨 丘逢甲 林獻堂 蔣渭水 賴和 施琅 華盛頓 拿破崙 牛頓 達爾文 哥倫布 凱撒 林肯 甘地 邱吉爾 居禮夫人 莎士比亞 貝多芬 莫札特 伽利略 哥白尼 愛迪生 諾貝爾 愛因斯坦".split(" ");
+const COUNTRIES = "台灣 臺灣 中華民國 中國 日本 韓國 南韓 北韓 蒙古 越南 泰國 寮國 柬埔寨 緬甸 馬來西亞 新加坡 印尼 菲律賓 汶萊 東帝汶 印度 巴基斯坦 孟加拉 斯里蘭卡 尼泊爾 不丹 馬爾地夫 阿富汗 伊朗 伊拉克 敘利亞 黎巴嫩 以色列 約旦 沙烏地阿拉伯 科威特 巴林 卡達 阿拉伯聯合大公國 阿曼 葉門 土耳其 賽普勒斯 喬治亞 亞美尼亞 亞塞拜然 哈薩克 烏茲別克 土庫曼 吉爾吉斯 塔吉克 俄羅斯 烏克蘭 白俄羅斯 摩爾多瓦 波蘭 捷克 斯洛伐克 匈牙利 羅馬尼亞 保加利亞 塞爾維亞 克羅埃西亞 斯洛維尼亞 波士尼亞 蒙特內哥羅 北馬其頓 阿爾巴尼亞 科索沃 希臘 義大利 梵蒂岡 聖馬利諾 馬爾他 西班牙 葡萄牙 安道爾 法國 摩納哥 德國 奧地利 瑞士 列支敦斯登 荷蘭 比利時 盧森堡 英國 愛爾蘭 冰島 挪威 瑞典 芬蘭 丹麥 愛沙尼亞 拉脫維亞 立陶宛 美國 加拿大 墨西哥 古巴 牙買加 海地 多明尼加 巴哈馬 巴貝多 貝里斯 瓜地馬拉 宏都拉斯 薩爾瓦多 尼加拉瓜 哥斯大黎加 巴拿馬 哥倫比亞 委內瑞拉 圭亞那 蘇利南 厄瓜多 秘魯 巴西 玻利維亞 巴拉圭 烏拉圭 阿根廷 智利 埃及 利比亞 突尼西亞 阿爾及利亞 摩洛哥 蘇丹 南蘇丹 衣索比亞 厄利垂亞 吉布地 索馬利亞 肯亞 烏干達 坦尚尼亞 盧安達 蒲隆地 剛果 安哥拉 尚比亞 辛巴威 莫三比克 馬拉威 波札那 納米比亞 南非 賴索托 史瓦帝尼 馬達加斯加 模里西斯 塞席爾 葛摩 奈及利亞 迦納 象牙海岸 塞內加爾 馬利 尼日 查德 喀麥隆 加彭 貝南 多哥 布吉納法索 幾內亞 獅子山 賴比瑞亞 甘比亞 茅利塔尼亞 維德角 澳洲 紐西蘭 巴布亞紐幾內亞 斐濟 薩摩亞 東加 萬那杜 索羅門群島 吉里巴斯 帛琉".split(" ");
+const CITIES = "台北 臺北 高雄 台中 臺中 台南 臺南 新竹 基隆 桃園 花蓮 台東 東京 大阪 京都 札幌 首爾 釜山 北京 上海 廣州 深圳 香港 澳門 重慶 成都 西安 杭州 南京 武漢 天津 哈爾濱 青島 曼谷 河內 胡志明 雅加達 吉隆坡 馬尼拉 新德里 孟買 加爾各答 喀布爾 德黑蘭 巴格達 大馬士革 貝魯特 耶路撒冷 特拉維夫 安曼 利雅德 杜拜 阿布達比 多哈 伊斯坦堡 安卡拉 莫斯科 聖彼得堡 基輔 華沙 布拉格 布達佩斯 維也納 柏林 慕尼黑 法蘭克福 漢堡 蘇黎世 日內瓦 巴黎 里昂 馬賽 倫敦 曼徹斯特 愛丁堡 都柏林 阿姆斯特丹 鹿特丹 布魯塞爾 羅馬 米蘭 威尼斯 佛羅倫斯 那不勒斯 馬德里 巴塞隆納 里斯本 雅典 赫爾辛基 奧斯陸 斯德哥爾摩 哥本哈根 雷克雅維克 紐約 洛杉磯 舊金山 芝加哥 華盛頓 波士頓 西雅圖 拉斯維加斯 邁阿密 休士頓 多倫多 溫哥華 蒙特婁 墨西哥城 哈瓦那 利馬 波哥大 聖地牙哥 布宜諾斯艾利斯 里約熱內盧 聖保羅 開羅 亞歷山卓 開普敦 約翰尼斯堡 奈洛比 卡薩布蘭卡 雪梨 墨爾本 伯斯 威靈頓 奧克蘭 贊比亞 恩賈梅納 俄羅斯".split(" ");
+const PLACES = "歐洲 歐亞大陸 昂坪 昂船洲 二二八和平公園 二水 二林 二仁溪 兒童新樂園 草屯 草嶺 慈湖 彩虹眷村 草山 總統府 左營 自由廣場 紫南宮 總爺藝文中心 恩主公廟 恩主公醫院".split(" ");
+const GIVEUP = "不會 不知道 不想答 不玩了 別問我 不行啦 不確定 怕了 怕怕 跑掉了 爬不起來 拋棄我吧 破防了 沒辦法 沒救了 沒靈感 沒梗了 麻煩死了 迷路了 蒙了 放棄 放過我 廢了 翻車了 放空 發呆 打烊了 等一下 對不起 大腦當機 打結了 太難 太難了 投降 頭痛 頭暈 躺平 難死了 腦袋空白 那是什麼 難以回答 累了 累死了 懶得想 來不及 爛透了 了解但不會 夠了 公布答案 給提示 改天再說 跪了 個人放棄 卡住了 看不懂 困難 苦惱 空白 好難 好煩 好累 還沒想到 害怕 好想睡 救命 救我 交白卷 解不出來 結束吧 見鬼了 求饒 求救 求提示 棄權 請跳過 求放過 下一題 想不出來 先跳過 休息一下 洩氣 嚇到了 這題不會 知難而退 這什麼 只好放棄 真的不行 整個卡住 吃不消 吃力 出局 沉默 抽籤決定 吃癟 傻眼 睡著了 受不了 什麼啦 手滑了 說不出來 認輸 認栽 認命 仍然不會 然後呢 忍不住 再見 做不到 怎麼辦 自暴自棄 坐下來 早知道 猜不到 慘了 錯了 才怪 參不透 猜不出來 算了 死機 思考中 送分題 隨便啦 死定了 一頭霧水 一籌莫展 壓力好大 疑惑 已讀不回 一臉茫然 我不會 我放棄 無解 無言 晚點再說 完全不會 暈了 運氣不好 遇到瓶頸 原地發呆 願認輸 啊這 啊啊啊 啊不是吧 呃 餓了 惡夢 呃不知道 餓扁了 唉 唉呀 哀號 哎呀 愛莫能助 懊惱 懊悔 奧妙難解 偶不會 偶不知道 歐買尬 嘔血 暗示一下 安靜 俺不會 按下跳過 嗯 嗯嗯 而且很難 耳鳴了 二話不說放棄".split(" ");
 const MODES = {
+  pair:{label:"雙注音：兩字詞，第一字、第二字各符合一個注音",short:"雙注音"},
   free:{label:"自由詞語（兩字以上）",short:"自由"},
   len3:{label:"三字詞",short:"三字"},
   len4:{label:"四字詞",short:"四字"},
   idiom:{label:"四字成語（內建題庫）",short:"成語",list:IDIOMS},
-  hist:{label:"歷史人物（內建題庫）",short:"人物",list:HIST}
+  hist:{label:"歷史人物（內建題庫）",short:"人物",list:HIST},
+  giveup:{label:"洩氣話（聽起來放棄，其實是答案）",short:"洩氣",list:GIVEUP},
+  country:{label:"國家、城市與地名（內建題庫）",short:"地名",list:COUNTRIES.concat(CITIES,PLACES)}
 };
 let modeKey="free", POOL=SYMS, DICT=null;
 function buildPool(){
@@ -115,6 +122,7 @@ function check(w){
   if(modeKey==="free" && w.length<2) return "請輸入至少兩個字的詞語";
   if(modeKey==="len3" && w.length!==3) return "這回合要三個字的詞";
   if(modeKey==="len4" && w.length!==4) return "這回合要四個字的詞";
+  if(modeKey==="pair" && w.length!==2) return "請輸入兩個字的詞";
   if(DICT && !DICT.has(w)) return "「"+w+"」不在題庫內";
   return "";
 }
@@ -149,7 +157,17 @@ function readings(text, multiple){
   return r.flatMap(s=>String(s).split(/\s+/)).filter(Boolean);
 }
 
+function startsOf(ch, syl){
+  const set=new Set(); readings(ch,true).forEach(r=>set.add(startZhuyin(r)));
+  if(syl) set.add(startZhuyin(syl)); return set;
+}
+function matchPair(w,a,b){
+  try{ const c=readings(w,false); return startsOf(w[0],c[0]).has(a) && startsOf(w[1],c[1]).has(b); }
+  catch(e){ return null; }
+}
+function symText(){ return modeKey==="pair" ? sym[0]+"＋"+sym[1] : sym; }
 function matches(word, sym){
+  if(modeKey==="pair") return matchPair(word,sym[0],sym[1]);
   const first = word[0];
   const set = new Set();
   try{
@@ -184,7 +202,9 @@ let sym="", score=0, left=DURATION, timer=null, used=new Set(), got=[], last="";
 
 function nextQ(){
   let s; do { s = POOL[Math.floor(Math.random()*POOL.length)]; } while (s===last && POOL.length>1);
-  last = sym = s; $("q").textContent = s;
+  if(modeKey==="pair"){ let t; do{ t=SYMS[Math.floor(Math.random()*SYMS.length)]; }while(t===s); s=s+t; }
+  last = sym = s; $("q").textContent = modeKey==="pair" ? s[0]+" "+s[1] : s;
+  $("q").style.fontSize = modeKey==="pair" ? "clamp(56px,16vw,84px)" : "";
   $("ans").value=""; if(!micOn) $("ans").focus();
 }
 function flash(t,cls){ const m=$("msg"); m.textContent=t; m.className=cls; }
@@ -229,7 +249,7 @@ function submit(){
   if (used.has(w)) return bad("這個詞已經用過了");
   const ok = matches(w,sym);
   if (ok===null) return bad("字庫發生錯誤");
-  if (!ok) return bad("「"+w+"」不是以 "+sym+" 開頭喔");
+  if (!ok) return bad("「"+w+"」不符合 "+symText()+(modeKey==="pair"?"（第一字、第二字）":" 開頭"));
   accept(w);
 }
 function accept(w){
@@ -285,7 +305,7 @@ function micStart(){
         if(!check(t) && !used.has(t) && matches(t,sym)){ hit=t; break; }
       }
       if(hit){ ignoreUpTo=i; accept(hit); }
-      else if(res.isFinal){ ignoreUpTo=i; if(heard) flash("聽到「"+heard+"」，不符合 "+sym,"bad"); }
+      else if(res.isFinal){ ignoreUpTo=i; if(heard) flash("聽到「"+heard+"」，不符合 "+symText(),"bad"); }
     }
   };
   r.onerror = e=>{
